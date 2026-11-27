@@ -149,10 +149,10 @@ Example: "have codex review the contracts AND the backend AND the frontend" → 
 To continue a previous session (preserves model, reasoning, sandbox of the original):
 
 ```bash
-echo "follow-up prompt" | codex exec --skip-git-repo-check resume --last 2>/dev/null
+echo "follow-up prompt" | codex exec --skip-git-repo-check -m gpt-6.1-sol -c model_reasoning_effort=medium resume --last 2>/dev/null
 ```
 
-When resuming, **do not pass `-m`, `-c model_reasoning_effort`, or `--sandbox`** — they inherit. Only add flags if the user is explicitly changing the configuration.
+When resuming, **always pass `-m` and `-c model_reasoning_effort` again** — `resume` does NOT inherit the original lane's model; it falls back to the config default (observed 2026-09-27: an astra lane resumed on sol). Check the log's `model:` line after resuming.
 
 ### Critical evaluation of Codex output
 
@@ -163,7 +163,7 @@ Codex runs on OpenAI's models with their own training cutoffs. Treat it as a pee
 - For substantive disagreements, resume and discuss as a peer:
   ```bash
   echo "I disagree with [X] because [Y]. What's your take?" \
-    | codex exec --skip-git-repo-check resume --last 2>/dev/null
+    | codex exec --skip-git-repo-check -m gpt-6.1-sol -c model_reasoning_effort=medium resume --last 2>/dev/null
   ```
 - Frame as discussion, not correction. Either AI can be wrong. If genuine ambiguity remains, surface it to the user.
 

@@ -1,6 +1,6 @@
 ---
 name: fleet-orchestration
-description: "Delegation policy for a price/performance agent stack built on three separate ~$20/month plans — Claude (main loop + sub-agents), ChatGPT Plus (Codex lanes), and a Google account (Gemini Flash via Antigravity `agy`). The main loop owns architecture, judgment, AND per-lane routing (model + effort); delegates execute exactly what it stamps. Codex: gpt-6.1-sol for every routed lane with effort scaled by difficulty, gpt-6-astra only on explicit user request, defensive security lanes on sol `high` read-only, upgraded to gpt-daybreak-blue-latest only when the account has Daybreak access. Gemini Flash: generous, high-volume grunt tier. Claude Sonnet 5.5 via agy (separate small quota group): fallback executor when Codex is out of quota. Claude sub-agents share the main loop's quota, so they get an explicit, cheapest-capable model. Load whenever spawning sub-agents, Codex or Gemini lanes, or planning any delegation."
+description: "Delegation policy for a price/performance agent stack built on three separate ~$20/month plans — Claude (main loop + sub-agents), ChatGPT Plus (Codex lanes), and a Google account (Gemini Flash via Antigravity `agy`). The main loop owns architecture, judgment, AND per-lane routing (model + effort); delegates execute exactly what it stamps. Codex: gpt-6.1-sol for every routed lane with effort scaled by difficulty, gpt-6-astra only on explicit user request, defensive security lanes on sol `high` read-only, upgraded to gpt-daybreak-blue-latest only when the account has Daybreak access. Gemini Flash: generous, high-volume grunt tier. Claude Sonnet 5.5 via agy (separate small quota group): fallback executor when Codex is out of quota. Claude sub-agents share the main loop's quota, so they get an explicit, cheapest-capable model. Without a Claude plan the Codex session is the main loop (see Codex-main mode). Load whenever spawning sub-agents, Codex or Gemini lanes, or planning any delegation."
 ---
 
 # Orchestration & delegation policy ($20-plan stack)
@@ -195,3 +195,29 @@ a finite plan quota that a silent fan-out can drain in minutes.
   For an exhausted Codex pool that next pool is agy Sonnet 5.5 (above).
 - The operator can override any of this per session; absent that, this policy
   stands.
+
+## Codex-main mode (no Claude plan)
+
+When the operator has no Claude plan, the main loop is a Codex session and the
+stack shrinks to two pools: ChatGPT Plus (main loop, Codex sub-agents and
+`codex exec` lanes all draw on it) and the Google account (`agy`). The policy
+above still holds; only the role mapping changes:
+
+| Role in this policy | In Codex-main mode |
+| --- | --- |
+| Main loop (judgment, specs, routing, gate review) | The Codex session itself, `gpt-6.1-sol` at the session's effort |
+| Claude Opus sub-agent (ambiguous or style-critical work) | Codex sub-agent from `~/.codex/agents/` or a `codex exec` lane, `gpt-6.1-sol` `high` |
+| Claude Sonnet / cheap Claude sub-agent (loose exploration) | Codex sub-agent or lane, `gpt-6.1-sol` `medium` (`low` for pure lookup) |
+| Codex sol lane (spec'd execution) | Unchanged |
+| Gemini Flash grunt lane | Unchanged — the cheapest pool now, route shallow work here first |
+| agy Claude Sonnet 5.5 fallback | Unchanged — the only fallback when Plus is exhausted; still needs no Claude plan |
+
+Consequences:
+
+- Every Codex sub-agent and lane shares the main loop's quota, so rule 1
+  ("sub-agents are not free") now applies to Codex too: do small work
+  hands-on, fan out only when parallelism or isolation pays for itself.
+- Before firing more than one lane, state the count and a rough token cost
+  (~50-80K real tokens per lane measured) in one sentence.
+- When Plus runs out, say so immediately and offer the operator's limit-reset
+  credit or the agy pools; never silently degrade the main loop.
