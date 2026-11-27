@@ -1,6 +1,6 @@
 ---
 name: gemini-fleet
-description: Standalone Antigravity CLI (`agy`) runner + fleet orchestrator for GRUNT work. Gemini Flash is the disposable-worker tier of the stack — cheap, high-volume, uniform, mechanical jobs that neither Claude sub-agents (exploration) nor Codex (precision execution) should be spending tokens on: repeating one simple check across 50 files, mechanical transforms, cheap classification/labelling, bulk shallow scans. ALWAYS EXECUTES, never just describes. Runs headless via `agy -p "<prompt>" --model <model>` against the user's logged-in Google account (NO API key). Model/effort per lane are NOT this skill's call — the calling agent (see `fleet-orchestration`) stamps `{model}` on each lane; this skill executes it. Default when nothing is stamped: `gemini-3.8-flash-low`. State lane count and each lane's model in one sentence BEFORE firing more than one lane (disclosure, not a gate). This tier is meant to be used GENEROUSLY: route shallow work here readily and fan out freely. Triggers on: "use gemini", "run agy", "antigravity", "gemini flash", "grunt lane", "bulk check these files", "classify/label this list", "same mechanical edit across N files", "spawn a gemini fleet".
+description: Standalone Antigravity CLI (`agy`) runner + fleet orchestrator for GRUNT work. Gemini 4 Hydrogen is the disposable-worker tier of the stack — cheap, high-volume, uniform, mechanical jobs that neither Claude sub-agents (exploration) nor Codex (precision execution) should be spending tokens on: repeating one simple check across 50 files, mechanical transforms, cheap classification/labelling, bulk shallow scans. ALWAYS EXECUTES, never just describes. Runs headless via `agy -p "<prompt>" --model <model>` against the user's logged-in Google account (NO API key). Model/effort per lane are NOT this skill's call — the calling agent (see `fleet-orchestration`) stamps `{model}` on each lane; this skill executes it. Default when nothing is stamped: `gemini-4-hydrogen-medium` (never `-low`). Gemini 3.8 Flash and Gemini 4 Argon leave Antigravity on 2026-11-30. `gemini-4-neon-*` runs only as the last-resort executor when Codex and agy Sonnet are both out of quota. State lane count and each lane's model in one sentence BEFORE firing more than one lane (disclosure, not a gate). This tier is meant to be used GENEROUSLY: route shallow work here readily and fan out freely. Triggers on: "use gemini", "run agy", "antigravity", "gemini flash", "hydrogen", "grunt lane", "bulk check these files", "classify/label this list", "same mechanical edit across N files", "spawn a gemini fleet".
 ---
 
 # Gemini Fleet — Grunt-Tier Action Runner (`agy`)
@@ -26,13 +26,16 @@ cheaper Claude sub-agent. It does the work the other tiers are wasted on:
 | Main loop (Claude plan — scarcest pool) | judgment, specs, architecture, integration | one hard thing, deeply |
 | **Claude sub-agents** (same pool as main loop) | **exploration / context gathering** | loose brief, deliverable is *understanding* |
 | **Codex (`sol`; `astra` only on user request)** | **precision execution** | complete spec, a *diff* that must be right |
-| **Gemini Flash (`agy`) — this skill** | **grunt / disposable worker** | cheap, high-volume, uniform, mechanical, per-item |
+| **Gemini 4 Hydrogen (`agy`) — this skill** | **grunt / disposable worker** | cheap, high-volume, uniform, mechanical, per-item |
 
-**Usage posture: generous.** In this stack Gemini is the high-volume pool,
-not a resource to hoard. When shallow work could go to a Claude sub-agent, Codex
-`sol`, or here, lean here. Don't hold back on lanes or on `flash-medium` out of
-quota anxiety — the correctness guardrails below still apply, the scarcity
-posture does not.
+**Usage posture: generous — on Hydrogen.** In this stack Gemini is the
+high-volume pool, not a resource to hoard. When shallow work could go to a
+Claude sub-agent, Codex `sol`, or here, lean here. Don't hold back on Hydrogen
+lanes out of quota anxiety — the correctness guardrails below still apply, the
+scarcity posture does not. Since November 2026 every Gemini model (Hydrogen,
+Neon, Carbon, Argon, Flash, Orchestrator) draws on **one shared quota**, so the
+generous posture covers Hydrogen only: a Neon or Carbon lane spends the same
+pool the grunt lanes live on.
 
 Route a job here when these hold:
 
@@ -64,7 +67,7 @@ Canonical grunt jobs:
 **Do NOT route here:** anything contract-sensitive, security-relevant,
 architecture-shaped, ambiguous, or where a subtly-wrong answer would be
 expensive to catch. That's Codex `sol` at `high` (security work: Codex
-`sol` read-only, Daybreak Blue if available) or the main loop. Flash's failure mode is
+`sol` read-only, Daybreak Blue if available) or the main loop. The grunt tier's failure mode is
 confident plausible-looking wrongness on work that needed judgment — which is
 exactly why it must only get work where wrongness is obvious and cheap.
 
@@ -93,23 +96,29 @@ unnoticed.)
 Binding rules:
 
 - **N > 1 lanes requires a one-sentence disclosure first** ("firing 5 lanes, all
-  `gemini-3.8-flash-low`"). Always. Even for cheap lanes.
-- **Default model is `gemini-3.8-flash-low`; step up to `flash-medium` freely**
-  when items need light reasoning or `low` output looks shaky. `flash-high` is
-  fine when a lane clearly benefits.
-- **Never `gemini-3.1-pro-*` from this skill.** If a job needs Pro-class
-  reasoning it is not a grunt job — it belongs to Codex or the main loop.
-  Routing it here spends Antigravity quota on work another tier does better.
+  `gemini-4-hydrogen-medium`"). Always. Even for cheap lanes.
+- **Default model is `gemini-4-hydrogen-medium`. Never `-low`** (operator
+  decision, 2026-11-27). Step up to `hydrogen-high` for decision-free spec'd
+  write lanes or when `medium` output looks shaky. `hydrogen-xhigh` is not
+  routed by default.
+- **Never `gemini-4-carbon-*` or `gemini-4-argon-*` from this skill.** If a job
+  needs that depth it is not a grunt job — it belongs to Codex or the main
+  loop. Both share the Gemini quota with Hydrogen, and Argon leaves on
+  2026-11-30.
+- **`gemini-4-neon-*` only when the caller stamps it as the last-resort
+  executor**: Codex and agy Sonnet both out of quota (see `fleet-orchestration`).
+  `neon-high` for write lanes, `neon-medium` for routine ones. Never a default,
+  never for grunt work — it drains the shared Gemini pool.
 - **`claude-*` only when the caller stamps it as the Codex fallback.** The
-  Claude/GPT models bill a quota group separate from Gemini Flash and outside
-  the Claude plan, which makes `claude-sonnet-5-5-*` the executor of choice
-  when Codex is out of quota (see `fleet-orchestration`). Never a default,
-  never for grunt work, and `claude-opus-5-5-*` only on explicit request: the
-  group is small. `gpt-oss-*` is not routed.
-- **Verification calls are one call, cheapest model, shortest prompt.** Never
+  Claude/GPT models bill a quota group separate from the Gemini models and
+  outside the Claude plan, which makes `claude-sonnet-5-5-*` the executor of
+  choice when Codex is out of quota (see `fleet-orchestration`). Never a
+  default, never for grunt work, and `claude-opus-5-5-*` only on explicit
+  request: the group is small.
+- **Verification calls are one call, `hydrogen-medium`, shortest prompt.** Never
   "test the fleet" with a parallel run.
 - **Batch where it's natural, fan out when it helps.** A 50-item list in one lane
-  pays the ~13K per-call overhead once, so batching is still the efficient
+  pays the ~20K per-call overhead once, so batching is still the efficient
   shape for tiny items. But split into several parallel lanes freely whenever
   it improves speed, keeps prompts focused, or isolates failures.
 - **No personal data to Gemini.** Lane content goes to Google. Don't send notes
@@ -124,39 +133,59 @@ Binding rules:
   command -v agy && agy --version
   ```
   Verified locally 2026-09-16: `agy` at `~/.local/bin/agy`, version `1.2.4`;
-  `1.3.2` on 2026-10-09.
+  `1.3.2` on 2026-10-09; `1.5.3` on 2026-11-27.
 - Auth check with **zero generation cost**: `agy models` hits the account and
   prints the entitled model list. If login is broken this fails — it is the
   correct cheap liveness probe, not a `-p` call.
 
-## Models (verified live 2026-10-09 via `agy models`, agy 1.3.2)
+## Models (verified live 2026-11-27 via `agy models`, agy 1.5.3)
 
 Reasoning effort is **baked into the model id** as a `-low` / `-medium` /
-`-high` suffix. There is also a separate `--effort low|medium|high` flag.
-**Verified live 2026-09-16, zero cost (exit 1, no tokens spent):** passing
-both is a hard conflict, not an override —
-`agy -p ... --model gemini-3.8-flash-low --effort high` fails with
-`error: invalid model selection (--model "gemini-3.8-flash-low" --effort
-"high"): --model gemini-3.8-flash-low conflicts with --effort=high`. **Encode
-effort in the model id only. Never pass `--effort` alongside a suffixed model
-id — it's not a fallback, it's a guaranteed error.**
+`-high` (and, on Neon and Hydrogen, `-xhigh`) suffix. There is also a separate
+`--effort low|medium|high|xhigh|max` flag. **Verified live, zero cost (no
+tokens spent), on 2026-09-16 and again on 2026-11-27:** passing both is a hard
+conflict, not an override —
+`agy -p ... --model gemini-4-hydrogen-medium --effort high` fails with
+`error: invalid model selection (--model "gemini-4-hydrogen-medium" --effort
+"high"): --model gemini-4-hydrogen-medium conflicts with --effort=high`.
+**Encode effort in the model id only. Never pass `--effort` alongside a
+suffixed model id — it's not a fallback, it's a guaranteed error.**
+
+Lineup (Google's own framing, antigravity.google/docs/models): **Hydrogen** is
+the fast, cheap everyday executor; **Neon** (2026-11-18) sits between, frontier
+reasoning at lower cost per task than Carbon; **Carbon** (2026-10-28) is for the
+deepest long-horizon work.
 
 | Model id | Use |
 |---|---|
-| `gemini-3.8-flash-low` | **Default for this skill.** Bulk grunt, classification, mechanical scans. |
-| `gemini-3.8-flash-medium` | Grunt work with light per-item reasoning. Use freely when `low` looks shaky. |
-| `gemini-3.8-flash-high` | Upper bound for this skill. Fine when a lane clearly benefits. |
-| `gemini-3.7-flash-*`, `gemini-3.6-flash-*` | Older Flash generations; use only if a caller pins them or 3.8 misbehaves. |
-| `gemini-3.1-pro-high` / `-low` | **Out of scope — do not route here.** See quota rules. |
+| `gemini-4-hydrogen-medium` | **Default for this skill.** Bulk grunt, classification, mechanical scans. |
+| `gemini-4-hydrogen-high` | Decision-free spec'd write lanes, or when `medium` output looks shaky. |
+| `gemini-4-hydrogen-low` | **Not used** (operator decision, 2026-11-27). |
+| `gemini-4-hydrogen-xhigh` | Not routed by default. |
+| `gemini-4-neon-medium` / `-high` | **Last-resort executor only, when the caller stamps it** — Codex and agy Sonnet both out of quota. `-high` for write lanes. Shares the Gemini pool. |
+| `gemini-4-neon-low` / `-xhigh` | Not routed. |
+| `gemini-4-carbon-*` | **Out of scope — do not route here.** Deepest and costliest; same Gemini pool. |
+| `gemini-4-argon-*`, `gemini-3.8-flash-*` | **Leaving 2026-11-30.** Do not route; any old brief that pins them must be restamped to Hydrogen. |
 | `claude-sonnet-5-5-low` / `-medium` / `-high` | **Codex fallback only, when the caller stamps it.** Separate Claude/GPT quota group. `-high` for write lanes. |
 | `claude-opus-5-5-low` / `-medium` / `-high` | Explicit request only. ~21.5K input overhead per call, roughly 45–50 short calls per weekly window. |
-| `gpt-oss-120b-medium` | Visible in the list; not routed. |
+| `gpt-oss-120b-medium` | Leaving 2026-11-30; not routed. |
 
-Quota (`agy -p "/usage" --output-format json`, measured 2026-10-09): two
-groups, **Gemini Models** and **Claude and GPT models**, each with a 5-hour and
-a weekly window that opens on first use. Burning one group does not touch the
-other. Consumption follows token cost, output weighs roughly 5× input, and
-cache reads are cheap.
+**Orchestrator** (a Neon/Carbon/Argon planner paired with a Hydrogen executor
+in one session) is offered in the interactive CLI via `/model`, but it has no
+id in `agy models`. It is not part of the headless fleet path.
+
+Quota (`agy -p "/usage" --output-format json`, no model call, measured
+2026-11-27): two groups, each with a 5-hour and a weekly window that opens on
+first use.
+
+- **Gemini Models** — Neon, Carbon, Argon, Hydrogen, every Orchestrator
+  variant, and 3.8 Flash share **one** weekly and one 5-hour limit. (In
+  October Argon had a separate weekly quota; that is gone.)
+- **Claude and GPT models** — Opus 5.5, Sonnet 5.5, GPT-OSS 120B.
+
+Burning one group does not touch the other. Consumption follows token cost:
+a Neon or Carbon call spends far more of the shared Gemini pool than a
+Hydrogen call. Output weighs roughly 5× input, and cache reads are cheap.
 
 ## What a lane actually has: the verified tool inventory
 
@@ -199,8 +228,8 @@ Consequences that change how you brief a lane:
 1. **`run_command` already covers anything with a CLI.** MCP only earns its
    place for a capability with no command-line path.
 2. **Every added tool schema is billed on every lane, forever.** The measured
-   floor is already ~14K input tokens before your prompt — that *is* the 17
-   tools. Tools are a permanent tax on the one tier whose entire value is being
+   floor is already ~20K input tokens before your prompt (~14K on Flash in
+   September with 17 tools; 19.8K on Hydrogen in November). Tools are a permanent tax on the one tier whose entire value is being
    cheap per item.
 3. **Plugins are dead on the fleet path anyway.** Every lane runs
    `--disable-slash-commands`, and that flag disables *slash command and skill*
@@ -211,13 +240,15 @@ Consequences that change how you brief a lane:
 
 ```bash
 agy -p "<PROMPT>" \
-  --model gemini-3.8-flash-low \
+  --model gemini-4-hydrogen-medium \
   --output-format text
 ```
 
-Verified live 2026-09-16: `agy -p "reply with exactly: ok" --model
-gemini-3.8-flash-low --output-format text` returned `ok` on the logged-in
-session with **no API key set**. Headless print mode on account auth works.
+Verified live 2026-09-16 on Flash and 2026-11-27 on Hydrogen: `agy -p "Reply
+with exactly: ok" --model gemini-4-hydrogen-low --sandbox
+--disable-slash-commands --output-format json` returned `ok` (2 s model time,
+19,835 input tokens) on the logged-in session with **no API key set**.
+Headless print mode on account auth works.
 
 ### Flags that matter
 
@@ -231,7 +262,7 @@ session with **no API key set**. Headless print mode on account auth works.
 | `--dangerously-skip-permissions` | auto-approve ALL tool calls incl. file writes and shell | the `--full-auto` / `danger-full-access` analogue — **write lanes only, after explicit user OK once per session** |
 | `--sandbox` | run with terminal restrictions enabled | prefer this for read/scan lanes |
 | `--mode plan\|accept-edits` | agent execution mode | `accept-edits` is the milder write posture |
-| `--print-timeout` | default `5m0s` | raise for long bulk lanes: `--print-timeout 20m` |
+| `--print-timeout` | optional limit; in agy 1.5.3 the default is `0s` (wait until the turn completes) — earlier versions defaulted to `5m0s` | set an explicit cap on bulk lanes, `--print-timeout 20m`, so a wedged lane ends instead of hanging |
 | `--disable-slash-commands` | no slash/skill expansion in print mode | **use it in every fleet lane** — stops user data in the prompt from being parsed as a command |
 | `-c` / `--continue`, `--conversation <id>` | resume | see Resume below |
 | `--log-file <path>` | override CLI log path | useful for debugging a wedged lane |
@@ -271,7 +302,7 @@ The file was never created. Read lanes are therefore safe by default — but kno
   machine-readable tell that a lane tried to exceed its brief. **Check it on
   every lane.** A read lane with a non-empty `denied_actions` is a brief bug:
   the lane believed it was supposed to write.
-- **An auto-denied lane still burns the full ~14K overhead** and returns
+- **An auto-denied lane still burns the full per-call overhead** and returns
   nothing. A write lane run without write permission is a silent no-op, not an
   error you will notice in the response text.
 
@@ -306,7 +337,7 @@ the log's tail before trusting the lane.
 Bash tool call:
   command: agy -p "List every file under knowledge/concepts/ whose frontmatter
            is missing a `title` key. Output one path per line, nothing else."
-           --model gemini-3.8-flash-low --sandbox --disable-slash-commands
+           --model gemini-4-hydrogen-medium --sandbox --disable-slash-commands
            --print-timeout 20m > /tmp/gem-frontmatter.log 2>&1
   run_in_background: true
 ```
@@ -316,7 +347,7 @@ Then keep working. On the completion notification, read the log and summarize.
 ## Resume
 
 ```bash
-agy -p "follow-up prompt" -c --model gemini-3.8-flash-low
+agy -p "follow-up prompt" -c --model gemini-4-hydrogen-medium
 ```
 
 `-c` / `--continue` picks up the most recent conversation; `--conversation <id>`
@@ -334,7 +365,7 @@ background process. Pure local orchestration — you spawn the lanes, hand each 
 self-contained brief, watch the logs, integrate.
 
 **Fleet or single lane?** Grunt work is usually *list-shaped*; tiny items batch
-well into one lane (one ~13K overhead instead of fifty). Fan out whenever:
+well into one lane (one ~20K overhead instead of fifty). Fan out whenever:
 
 - per-item context is large, or
 - lanes must WRITE to disjoint files concurrently, or
@@ -347,10 +378,10 @@ Either way: **structured output** so rows can be counted.
 
 | Setting | Default | Why |
 |---|---|---|
-| Model | `gemini-3.8-flash-low`, or whatever the caller stamped | Routing is the calling agent's decision (see `fleet-orchestration`); stepping up to `flash-medium` is cheap and fine. |
+| Model | `gemini-4-hydrogen-medium`, or whatever the caller stamped | Routing is the calling agent's decision (see `fleet-orchestration`); stepping up to `hydrogen-high` is fine, `-low` is never used. |
 | Permissions | `--sandbox` for read lanes; try a scoped `permissions.allow` rule before reaching for `--dangerously-skip-permissions` | Headless auto-denies permission-gated tools, so a read lane is safe by default. Check `denied_actions` to confirm. |
 | Slash commands | `--disable-slash-commands` always | Lane briefs contain user data; don't let it expand. |
-| Timeout | `--print-timeout 20m` for bulk lanes | The 5m default silently truncates long scans. |
+| Timeout | `--print-timeout 20m` for bulk lanes | Older agy versions cut lanes at a silent 5m default; 1.5.3 waits forever, so the cap is what ends a wedged lane. |
 | Working dir | `-C` does not exist in `agy` — use a `cd` in the spawned shell plus `--add-dir <dir>` | This is the notable divergence from `codex-fleet`. |
 | Lane count | as many as the job benefits from; disclose first | Generous by design; stop only on a real quota/rate-limit error. |
 
@@ -358,7 +389,7 @@ Either way: **structured output** so rows can be counted.
 
 ```bash
 caffeinate -i sh -c 'cd <LANE_DIR> && agy -p "<SELF-CONTAINED LANE BRIEF>" \
-  --model gemini-3.8-flash-low \
+  --model gemini-4-hydrogen-medium \
   --add-dir <LANE_DIR> \
   --sandbox \
   --disable-slash-commands \
@@ -374,7 +405,7 @@ Fire with `run_in_background: true`.
 ### The lane brief contract
 
 The brief is the lane's **entire** contract — a delegate cannot see your
-conversation. For a Flash grunt lane, be *more* explicit than you would be for
+conversation. For a grunt lane, be *more* explicit than you would be for
 Codex: it follows instructions well but improvises badly and will happily
 invent structure you didn't ask for.
 
@@ -456,7 +487,7 @@ touch clearly disjoint files):
 
 - **Right-size the lanes.** Batch tiny items (overhead is per call), fan out
   when it buys speed or isolation. Don't under-use the tier.
-- **Structured output or it didn't happen.** Free-prose output from a Flash lane
+- **Structured output or it didn't happen.** Free-prose output from a grunt lane
   is unverifiable at volume. Demand a strict line/JSON format and count the rows.
 - **Verify a sample, always.** Spot-check 2–3 items per lane against the real
   files before integrating. The tier is cheap because you keep it honest.
@@ -490,12 +521,13 @@ touch clearly disjoint files):
   including the `status:"ERROR"`-with-valid-`structured_output` gotcha (see
   Flags table above).
 - **Fixed per-call overhead is large relative to a grunt prompt.** A 5-word
-  prompt (`"reply with exactly: ok"`) cost **~13,200 input tokens** — almost
-  entirely `agy`'s own system/tool-context overhead, not the prompt. This
-  overhead is roughly constant regardless of prompt size, which is why
-  batching tiny items is efficient: one lane holding 50 items pays the ~13K
-  overhead once; 50 one-item lanes pay it 50 times over. Chunk accordingly —
-  a few parallel chunks, not one lane per trivial item.
+  prompt (`"reply with exactly: ok"`) cost **~13,200 input tokens** on Flash
+  (19,835 on Hydrogen, 2026-11-27) — almost entirely `agy`'s own
+  system/tool-context overhead, not the prompt. This overhead is roughly
+  constant regardless of prompt size, which is why batching tiny items is
+  efficient: one lane holding 50 items pays the overhead once; 50 one-item
+  lanes pay it 50 times over. Chunk accordingly — a few parallel chunks, not
+  one lane per trivial item.
 - **Concurrency:** 2 simultaneous `agy -p` background processes (both
   `gemini-3.8-flash-low`) completed cleanly with no contention, no throttling,
   no dropped output. **Still open:** the ceiling above 2 lanes, and where the
@@ -520,3 +552,19 @@ touch clearly disjoint files):
 - **`trustedWorkspaces` is a standing exposure to audit.** Found a personal
   notes vault pre-trusted there and cleared it; re-check the list periodically,
   since an interactive session can add an entry silently.
+
+## Verified 2026-11-27 (Gemini 4 migration, agy 1.5.3)
+
+- **`agy models`** lists `gemini-4-{neon,hydrogen}-{low,medium,high,xhigh}`,
+  `gemini-4-{carbon,argon}-{low,medium,high}`, `gemini-3.8-flash-*`,
+  `claude-{opus,sonnet}-5-5-*`, `gpt-oss-120b-medium`. The 3.7/3.6 Flash and
+  3.1 Pro ids are gone.
+- **Google's model page** says Argon, 3.8 Flash and GPT-OSS leave on
+  2026-11-30. Hydrogen replaces Flash as the grunt default.
+- **Shared Gemini quota** confirmed from `/usage`: all Gemini 4 models,
+  Orchestrator and Flash sit in one group.
+- **`--effort` + suffixed id** still a hard conflict at zero cost.
+- **Hydrogen headless:** one `hydrogen-low` call, `ok`, 2 s, 19,835 input
+  tokens, weekly quota still 100%. The Flash-era measurements in this file
+  (concurrency, sample lane, write-lane A/B in `fleet-orchestration`) were not
+  re-run on Hydrogen.

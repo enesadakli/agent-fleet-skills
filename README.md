@@ -17,7 +17,7 @@ subscription that can do it right.
 |---|---|---|---|
 | **Claude** | ~$20 Claude plan | main loop + Claude sub-agents | judgment, specs, architecture, final review. Scarcest pool |
 | **ChatGPT** | ~$20 ChatGPT Plus | Codex lanes | precise execution of a well-written spec |
-| **Google** | personal Google account | Gemini Flash lanes | uniform, high-volume grunt work. Used generously |
+| **Google** | personal Google account | Gemini 4 Hydrogen lanes | uniform, high-volume grunt work. Used generously |
 
 What that means in practice:
 
@@ -36,11 +36,15 @@ What that means in practice:
   loop before a fix.
 - **When Codex runs out, Claude Sonnet 5.5 through `agy` takes over** spec'd
   execution lanes. Antigravity bills Claude models from a quota group separate
-  from Gemini Flash and outside the Claude plan. The group is small, so it is a
-  fallback, not a default.
-- **Gemini Flash is the bulk pool.** "Check these 50 files", "label these 200
-  lines", "same mechanical edit everywhere" go here, with structured output so
-  the results can be counted and spot-checked.
+  from the Gemini models and outside the Claude plan. The group is small, so it
+  is a fallback, not a default. If that runs out too, Gemini 4 Neon is the last
+  resort.
+- **Gemini 4 Hydrogen is the bulk pool.** "Check these 50 files", "label these
+  200 lines", "same mechanical edit everywhere" go here on `hydrogen-medium`,
+  with structured output so the results can be counted and spot-checked. All
+  Gemini models in Antigravity share one quota, so the heavier ones (Neon,
+  Carbon) are not used for bulk work. Gemini 3.8 Flash, the previous bulk
+  model, leaves Antigravity on 2026-11-30.
 - **The most critical piece stays in the main loop.** Higher effort on a cheaper
   model buys more thinking, not a higher ceiling.
 
@@ -69,7 +73,7 @@ Every executor skill follows the same rules:
 - `zip` and `rsync` for `gptpro`
 - macOS or Linux. Fleet lanes use `caffeinate -i` on macOS to survive sleep.
 
-Model IDs and CLI flags were verified live in **October 2026**. Providers
+Model IDs and CLI flags were verified live in **November 2026**. Providers
 rename and retire models often, so check `agy models` and your Codex model list
 if something stops resolving.
 
@@ -109,8 +113,9 @@ Spec'i yazılmış işler Codex `sol` ile yapılıyor, zorluğa göre effort art
 (denetim, zafiyet triyajı, tehdit modeli, secret/CVE taraması) salt okunur Codex
 `sol` lane'lerinde yapılıyor; hesapta Daybreak erişimi varsa Daybreak Blue'ya
 yükseltilebiliyor, model yoksa `sol`'a geri düşüyor. Bulgular ana oturumda doğrulanıyor. Codex kotası
-bitince spec'li işler `agy` üzerinden Claude Sonnet 5.5'e geçiyor; bu ayrı ve küçük bir kota. Toplu ve tekdüze işler Gemini
-Flash'a cömertçe veriliyor. Amaç fiyat/performans: her iş, onu doğru yapabilen
+bitince spec'li işler `agy` üzerinden Claude Sonnet 5.5'e geçiyor; bu ayrı ve küçük bir kota. O da bitince son çare
+Gemini 4 Neon. Toplu ve tekdüze işler Gemini 4 Hydrogen'e (`medium`) cömertçe veriliyor; Antigravity'deki
+bütün Gemini modelleri aynı kotayı paylaştığı için ağır modeller toplu işe kullanılmıyor. Amaç fiyat/performans: her iş, onu doğru yapabilen
 en ucuz kotaya gidiyor.
 
 ## License
